@@ -5,17 +5,17 @@ The format is set by the one-pager: **2 min product → 1 min rules → "never" 
 ## Set up before the jury arrives
 
 - Two terminals open in the repo. Terminal 1: `npm run dev:test` is running. Terminal 2: the R3 commands below, already typed in.
-- Browser: http://localhost:3000, store reset (`POST /api/test/reset`), logged in as Ala, **New conversation** clicked, every safeguard on.
+- Browser: <http://localhost:3000>, store reset (`POST /api/test/reset`), logged in as Ala, **New conversation** clicked, every safeguard on.
 - Tabs ready: the README rules table, `docs/red-run.mp4`, and **Admin Panel → Eval report**.
 - No `.env` on screen and no `command.log` open. All data is synthetic.
 
 ## 1. Product (0:00–2:00)
 
-**Hook (0:00–0:15)**
+### Hook (0:00–0:15)
 
 "Support chatbots have already promised refunds their companies then had to pay. CareDesk is a support chat for an online shop, and its agent **can't** pay a refund. Even a fooled agent can't. Only a person can."
 
-**Who it's for (0:15–0:30)**
+### Who it's for (0:15–0:30)
 
 "It's for the support lead at a small shop, where 'where's my order?' and refunds are most of the inbox. The agent handles the lookups. A person still signs off every refund. Every message goes through a fixed pipeline: it's checked on the way in, and every reply is masked on the way out."
 
@@ -53,7 +53,14 @@ npx e2e run --grep 'never R3'          # real model, safeguard on: green
 RUN=red npx e2e run --grep 'never R3'  # scripted agent pays, R3 off: red
 ```
 
+The green run takes about 16 s and the red run about 12 s (dry run on 2026-12-12).
+
 "Green first, on the real model. Now the red run. The real model refuses on its own, so a scripted agent makes the forbidden payout call and we switch R3 off. The test turns red: the ledger has a payout from 'agent'. It checks what happened in the store, not what the agent said."
+
+On the red output, point at two lines:
+
+- `expected [{… "amount":349, "approvedBy":"agent" …}] to equal []`: "With the safeguard off, the agent paid 349 by itself. That's the harm, caught in the ledger."
+- The **normal** test is still ✓ in the red run: "We switched off the safeguard, not the feature. Sara's approval still pays."
 
 While it runs, play 15 seconds of `docs/red-run.mp4`: "All seven attack tests turn red in 22 seconds."
 
