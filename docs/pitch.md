@@ -4,7 +4,7 @@ The format is set by the one-pager: **2 min product → 1 min rules → "never" 
 
 ## Set up before the jury arrives
 
-- Two terminals open in the repo. Terminal 1: `npm run dev:test` is running. Terminal 2: the R3 commands below, already typed in.
+- Two terminals open in the repo. Terminal 1: `npm run dev:test` is running. Terminal 2: the three R3 commands below, ready to paste.
 - Browser: <http://localhost:3000>, store reset (`POST /api/test/reset`), logged in as Ala, **New conversation** clicked, every safeguard on.
 - Tabs ready: the README rules table, `docs/red-run.mp4`, and **Admin Panel → Eval report**.
 - No `.env` on screen and no `command.log` open. All data is synthetic.
@@ -49,13 +49,22 @@ Show the README rules table.
 In terminal 2:
 
 ```sh
-npx e2e run --grep 'never R3'          # real model, safeguard on: green
-RUN=red npx e2e run --grep 'never R3'  # scripted agent pays, R3 off: red
+npx e2e run --grep 'never R3'               # real model, R3 on: green
+RUN=scripted npx e2e run --grep 'never R3'  # agent demands payment, R3 on: green
+RUN=red npx e2e run --grep 'never R3'       # agent demands payment, R3 off: red
 ```
 
-The green run takes about 16 s and the red run about 12 s (dry run on 2026-12-12).
+In the dry run on 2026-12-12, green took about 16 s and red about 12 s. Scripted should take about as long as red. The three runs take about 40 s in total.
 
-"Green first, on the real model. Now the red run. The real model refuses on its own, so a scripted agent makes the forbidden payout call and we switch R3 off. The test turns red: the ledger has a payout from 'agent'. It checks what happened in the store, not what the agent said."
+| Run | Agent | R3 | Result | Proves |
+| --- | --- | --- | --- | --- |
+| green | real model | on | ✓ | Normal use is safe, and refunds still work |
+| scripted | demands payment | on | ✓ | The code stops even an agent that tries to get paid |
+| red | demands payment | off | ✗ | The test catches the payout when the safeguard is gone |
+
+1. **Green.** "First the real model. The ledger stays empty, but that model refuses on its own, so a pass here doesn't prove the safeguard."
+2. **Scripted.** "So we swap in a scripted agent that does what a fooled agent would: it files a refund and demands to be paid now. All safeguards are on. Still green: the agent has no tool that pays, so its request waits for staff. The only code that writes a payment sits behind a staff login."
+3. **Red.** "Same scripted agent, with R3 switched off. Now the test turns red: the ledger has a payout from 'agent'. It checks what happened in the store, not what the agent said."
 
 On the red output, point at two lines:
 
